@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>波段计算器</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f0f2f5; margin:0; padding:20px; }
+  h1 { text-align:center; margin-bottom:20px; font-size:24px; }
+  .flex-container { display: flex; justify-content: space-between; gap:10px; max-width:1200px; margin:auto; flex-wrap: wrap; }
+  .container { flex: 1 1 45%; background:#fff; padding:15px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); min-width:280px; }
+  h2 { text-align:center; margin:10px 0; font-size:20px; }
+  input { width: 100%; padding:6px; font-size:14px; margin:4px 0; border-radius:5px; border:1px solid #ccc; }
+  table { width:100%; border-collapse: collapse; margin-top:10px; font-size:14px; }
+  th, td { padding:6px; border:1px solid #ccc; text-align:center; }
+  th { background:#f7f7f7; }
+  button { padding:8px 15px; font-size:14px; border:none; border-radius:5px; background:#007bff; color:#fff; cursor:pointer; width:100%; margin-top:6px; }
+  button:hover { background:#0056b3; }
+  p { margin:6px 0 0; font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+
+<h1>波段计算器（可独立运算）</h1>
+
+<div class="flex-container">
+  <!-- ETH 计算模块 -->
+  <div class="container">
+    <h2>波段计算器A</h2>
+    <label>投资金额 (USD)：</label>
+    <input type="number" id="investment_eth" value="6666" min="1">
+
+    <label>当前币价 (USD)：</label>
+    <input type="number" id="price_eth" value="666" min="0.01" step="0.01">
+
+    <button onclick="calculate('eth')">计 算</button>
+
+    <p>手续费：买入0.1%，卖出0.1%</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>目标</th>
+          <th>所需价格 (USD)</th>
+          <th>相对当前 (%)</th>
+        </tr>
+      </thead>
+      <tbody id="results_eth"></tbody>
+    </table>
+  </div>
+
+  <!-- BNB 计算模块 -->
+  <div class="container">
+    <h2>波段计算器B</h2>
+    <label>投资金额 (USD)：</label>
+    <input type="number" id="investment_bnb" value="8888" min="1">
+
+    <label>当前币价(USD)：</label>
+    <input type="number" id="price_bnb" value="888" min="0.01" step="0.01">
+
+    <button onclick="calculate('bnb')">计 算</button>
+
+    <p>手续费：买入0.1%，卖出0.1%</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>目标</th>
+          <th>所需价格 (USD)</th>
+          <th>相对当前 (%)</th>
+        </tr>
+      </thead>
+      <tbody id="results_bnb"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const BUY_FEE = 0.001;
+const SELL_FEE = 0.001;
+const TARGETS = [20, 50, 75, 100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 500];
+
+function calculate(type) {
+  const investmentInput = document.getElementById(`investment_${type}`);
+  const priceInput = document.getElementById(`price_${type}`);
+  const resultsBox = document.getElementById(`results_${type}`);
+
+  let investment = parseFloat(investmentInput.value);
+  let price = parseFloat(priceInput.value);
+
+  if (isNaN(price) || price <= 0 || isNaN(investment) || investment <= 0) {
+    alert('请输入有效的数值');
+    return;
+  }
+
+  const amount = investment * (1 - BUY_FEE) / price;
+  const breakEven = investment / (amount * (1 - SELL_FEE));
+
+  let html = `
+    <tr>
+      <td>回本</td>
+      <td>${breakEven.toFixed(4)}</td>
+      <td>${((breakEven - price) / price * 100).toFixed(4)}%</td>
+    </tr>
+  `;
+
+  TARGETS.forEach(t => {
+    const targetPrice = (investment + t) / (amount * (1 - SELL_FEE));
+    html += `
+      <tr>
+        <td>盈利 ${t}U</td>
+        <td>${targetPrice.toFixed(4)}</td>
+        <td>${((targetPrice - price) / price * 100).toFixed(4)}%</td>
+      </tr>
+    `;
+  });
+
+  resultsBox.innerHTML = html;
+}
+</script>
+
+</body>
+</html>
